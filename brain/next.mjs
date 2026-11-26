@@ -177,7 +177,8 @@ function main() {
   }
 
   // The question waits for Brief. A survey that hands 0-frame.md to a later reader goes back for one fix.
-  if (has('1-survey.md') && !has('7-brief.md') && /0-frame/.test(readFileSync(join(dir, '1-survey.md'), 'utf8'))) {
+  // A path to the file counts; a mention of its name in passing does not.
+  if (has('1-survey.md') && !has('7-brief.md') && /[\\/]0-frame\.md/.test(readFileSync(join(dir, '1-survey.md'), 'utf8'))) {
     head('Clean the survey');
     L.push('## Now', '', `${join(dir, '1-survey.md')} names 0-frame.md as reading for a later step. Only Brief opens that file. Rewrite each line that names it so it lists scan files only, or "none", then run this again.`, '', '## Then', '', '```', self, '```');
     return finish(dir, L);
