@@ -14,7 +14,8 @@ Write two files. Use plain words and short sentences.
 
 1. **Kind** — one line: what kind of thing this looks like and who it seems to be for. eg. "A one-page ordering site for a neighbourhood bakery, for people who want bread tomorrow morning."
 
-2. **Shape** — first impressions from one walk through it, one line each. Write "does not apply" for a line this thing has no answer to, and add a line of your own for anything about its shape these six leave out.
+2. **Shape** — first impressions from one walk through it, from the outside in, one line each. Write "does not apply" for a line this thing has no answer to, and add a line of your own for anything about its shape these seven leave out.
+   - **Frame:** what holds the thing and how it sits on the person's screen or device: a window, a page, a full screen; its edges, size and see-through parts. eg. "A full-width page in a browser tab, with a bar fixed along the top."
    - **Entry:** how a person arrives and what meets them first. eg. "Lands on a full-width photo of today's loaf with one button under it."
    - **Path:** how a person moves through it. eg. "One long scroll: bread, pastries, pickup times, map."
    - **Anchors:** what is given the most weight. eg. "The daily special, larger than everything near it."
