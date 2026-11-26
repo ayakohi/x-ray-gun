@@ -1,5 +1,18 @@
 # What changed
 
+## 1.4.0 — 26 November 2026
+
+**The brain reads the thing from the outside in, and planted evidence is fenced instead of followed.**
+- New `lib/noise.mjs`, run by the code adapter at no token cost: it reports name families (one prefix stamped with many short tails) and text that speaks to whoever reads the code, and marks findings near them SUSPECT. Nothing is dropped. Reports open with a **Noise** section. Honest counting runs (`color_0001`, `color_0002`…) are not families.
+- Survey reads from the outside in, with a **Frame** line first: what holds the thing and how it sits on the screen.
+- Survey and Open read the thing's own surface (manifest, stylesheets, tests, readme), found by `next.mjs`. Open accounts for every unmarked scan finding: carried into its notes, or left out with a reason.
+- Decide opens with **What it is for** and closes with **Fences and gaps**: fenced lines with the question each fails (a real decision? reachable? read by anything? talking to the reader?), gaps with their kind, and fills from the thing's shape with one check each. New tags: Filled and Fenced.
+- Challenge reviews each fence (keep or unfence) and each fill, and asks whether any evidence could be planted. `6-rules.md` and the Brief open with SEEN, GUESS, FILLED and FENCED.
+- Fixed: the question no longer leaks. `next.mjs` sends back a survey that hands a later step a path to `0-frame.md`.
+- Watch is skipped, and its file written by `next.mjs`, when the scans hold nothing to watch.
+- New `brain/agents/xray-helper.md`: a helper that carries only Read, Write, Edit and Bash. A measured web study cost about 328,000 Haiku tokens with it, against 568,000.
+- SKILL.md lists reanimate for motion, canvas and WebGL, as a tool to chain to.
+
 ## 1.3.3 — 14 November 2026
 
 - Decide writes up to five cards, and fewer when the notes hold fewer. Challenge writes one rule per surviving choice, up to five, and "No rule survived." when none do. Brief carries that line through. Before, the stations asked for five cards and four or five rules, and a thin study was padded to fit.

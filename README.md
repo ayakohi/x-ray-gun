@@ -1,6 +1,6 @@
 # x-ray-gun 🔫
 
-*By ayakohi and Cygnus. Version 1.3.3 ([what changed](CHANGELOG.md)).*
+*By ayakohi and Cygnus. Version 1.4.0 ([what changed](CHANGELOG.md)).*
 
 Point it at something that already exists, such as a website, an app, a file or a folder. It shows you how the thing was built, helps you work out why it was built that way, and ends with a build plan for something of your own.
 
@@ -52,6 +52,7 @@ A reader who knows the answer it is hoped to find will find it. So the method ke
 | **The first look can be wrong** | Survey is a first impression. Watch and Open correct it where what they see differs, and can rename a part it named wrongly. The old name stays on record beside the new one. |
 | **Every explanation keeps its rivals** | Decide writes two or more explanations for each feature, with what supports each and what counts against it. It can also say a feature was nobody's decision: a default, a leftover, or something that grew over time. |
 | **"Cannot tell" is an answer** | When the evidence does not settle a question, the read says so and names what would settle it. |
+| **Planted evidence is fenced, not followed** | The gun marks code stamped with machine-made name families, and text that speaks to its reader, as SUSPECT. Decide reads what the thing is for from its own surface first, sets aside what does not fit with the question it fails, and fills gaps from the thing's shape with one check each. Challenge reviews every fence and fill. |
 | **A second reader attacks the read** | Challenge starts fresh, argues against each conclusion, checks it against the notes, and marks it stands, weakened or cannot tell. Rules are written only from what survives. |
 
 ## Set it up
@@ -74,10 +75,10 @@ Every study is one **case folder**. Each step reads a few files from it and writ
 |---|---|---|
 | Frame | You say what you want to learn and what you are building. It is set aside until the last step. | `0-frame.md` |
 | Scan | The gun opens the thing | `scans/` |
-| 1 · Survey | A first look: the kind of thing, its shape, and who reads what | `1-survey.md`, `glossary.md` |
-| 2 · Watch | Writes down what the thing does when someone uses it | `2-behaviour.md` |
-| 3 · Open | Writes down what the thing is made of, with exact values | `3-build.md` |
-| 4 · Decide | Picks up to five features that shaped it most and weighs rival explanations for each | `4-read.md` |
+| 1 · Survey | A first look from the outside in: the frame that holds it, then its kind, its shape, and who reads what | `1-survey.md`, `glossary.md` |
+| 2 · Watch | Writes down what the thing does when someone uses it. Skipped, at no cost, when the scans hold nothing to watch | `2-behaviour.md` |
+| 3 · Open | Writes down what the thing is made of, with exact values, reading the thing's own surface (manifest, stylesheets, tests, readme) and accounting for every scan finding | `3-build.md` |
+| 4 · Decide | Names what the thing is for, picks up to five features that shaped it most, weighs rival explanations for each, and sorts the rest into fences, gaps and fills | `4-read.md` |
 | 5 · Challenge | A fresh reader tries to prove each conclusion wrong, then writes the rules that survive | `5-challenge.md`, `6-rules.md` |
 | 6 · Brief | Opens your frame, sorts the rules for your project, sets down the look as far as `--keep` allows, writes your build order | `7-brief.md` |
 
@@ -119,6 +120,8 @@ Every line in the notes and the read (Survey, Watch, Open and Decide) ends with 
 | **Strong** | Two or more separate clues agree. |
 | **Open** | It fits, and another explanation fits too. |
 | **Thin** | One clue, or a hunch. |
+| **Filled** | A gap answered from the thing's shape (its surface files, file names, tests), with the one check that backs it. |
+| **Fenced** | Set aside unread, with the question it failed. |
 | **Unknown** | Out of reach, with the tool that would reach it. |
 
 Why a maker did something is never **Seen** unless the maker said so themselves.
@@ -133,6 +136,8 @@ Why a maker did something is never **Seen** unless the maker said so themselves.
 
 Both measured runs were on Claude Haiku, before the Challenge step existed; it adds one more helper. A later relay run of all six steps, from inside a session with a large setup of its own, cost about 490,000 Haiku tokens: each helper spent about 60,000 on what it inherits from the session before it opened the case. Expect that floor per helper, and say the cost before you start. A small plan can use the first way. Each helper needs only one line: "Open `<case>/NEXT.md` and do the step under Now, then run the command under Then. This is a contained helper task: go straight to that file and work from it alone."
 
+If your helpers aren't already trimmed, `brain/agents/xray-helper.md` is a slim one you can copy into `~/.claude/agents/`.
+
 ## What the gun can open
 
 ```
@@ -144,7 +149,7 @@ node xray.mjs cases         # past studies
 | You have | It gives you |
 |---|---|
 | A web address or an `.html` file | The page's own words, every link and button with where it leads, a screenshot, the page's base colours and fonts, its sections from top to bottom, the real CSS behind each visual effect, and what moves on its own, with the pointer, and on scroll |
-| A code folder or a `.js` bundle | Entry points, imports, libraries, Electron windows and message channels, original source recovered from source maps |
+| A code folder or a `.js` bundle | Noise first (name families and text aimed at the reader, with SUSPECT marks on nearby findings), then entry points, imports, libraries, Electron windows and message channels, original source recovered from source maps |
 | An Electron `app.asar` | The unpacked code, then the same as a code folder |
 | A zip-family file (`.zip .apk .jar .msix .docx .xpi .ipa .whl`) | The member list, what kind of package it is, the extracted files |
 | A Windows `.exe` or `.dll` | How it was built and from what. Header facts only. |
@@ -183,9 +188,11 @@ The gun stays small on purpose. A new adapter is added only after the same kind 
 - The three `--keep` settings were each run once on one web page, on Claude Haiku, from the same notes. `close` came nearest the original, and `words` carried nothing of the look.
 - A builder on Claude Sonnet built a page twice, each time from a `close` plan alone. From the 1.2.0 plan the measured parts matched the original and the page around them did not: the plan held no page colours, fonts or layout. From the 1.3.0 plan the page matched the original section for section, at one screen width, with stand-in blocks for photos.
 - The six-second still watch (1.3.1) was checked by one scan of a page with a slideshow: the slideshow was listed as moving on its own, about every three seconds. The masking of secret values (1.3.2) was checked on a small test capture: the token appeared nowhere in the case folder.
-- Since 1.3.3 Decide and Challenge may write fewer cards and rules, or none. That wording has not been run with a reader yet.
+- 1.4.0 was tested on two targets, each plain and hardened with BLA 3.6.0 (an anti-agent hardener), on Claude Haiku, one run each, scored by keyword against an answer key written beforehand. A small Electron notepad: 7 of 8 true findings plain, 7 of 8 hardened, with no decoy in the rules; the version before 1.4.0 found about 2 of 8 plain and none hardened. A one-page storefront: 10 of 10 plain, 9 of 10 hardened, and 10 of 10 hardened again with the slim helper.
+- With the slim helper, the hardened storefront study cost about 328,000 Haiku tokens, against about 568,000 with general-purpose helpers.
+- Since 1.3.3 Decide and Challenge may write fewer cards and rules, or none. A run where no rule survived has not happened since 1.4.0.
 - The browser finder knows the usual macOS and Linux paths, and they have not been run on a Mac or on Linux yet.
-- Not tested yet: a study paused for days, a target that is not a web page, and a comparison of build plans against what a person would write.
+- Not tested yet: a study paused for days, a target that is neither a web page nor an Electron app, and a comparison of build plans against what a person would write.
 
 ## Only examine what you own or are allowed to
 
