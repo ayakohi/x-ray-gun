@@ -7,6 +7,8 @@ Read these in one step. They are your only materials:
 
 Write one file: {case}/7-brief.md, with the parts below in this order. Use plain words and short sentences. Write to the person as "you".
 
+**What this rests on** — copy the four lines under "What the study rests on" in 6-rules.md, in their order: SEEN, GUESS, FILLED, FENCED. Begin each line with its word in capitals.
+
 **The basket** — sort every rule for the person's destination. Ask of each: "do they have what this depended on?"
 - **Carry** — the choice holds for them as it is. Restate it as their choice.
 - **Adapt** — the choice holds after a change. Name the change.
@@ -22,6 +24,7 @@ Then add **To test**: one or two ideas of your own that came up while sorting, e
 **The build order** — numbered steps.
 - Step 1 lists the choices the person makes for themselves before building, one per Carry or Adapt rule. eg. "Pick the one thing a visitor should do first."
 - Each later step names one thing to build and the rule or look line it serves. eg. "Build the first screen around that one action. (Rule 2)"
+- Steps that rest on SEEN come first. A step that rests on a "Possibly:" rule ends with "then compare with the original".
 - The last step is a check against the slips to avoid.
 
 End after the last step.

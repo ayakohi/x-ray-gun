@@ -4,7 +4,10 @@ Read these two first, in one step:
 - {case}/1-survey.md — what kind of thing this is, and your reading list.
 - {case}/glossary.md — the names this case uses for its parts.
 
-Then open every path listed under **Open reads** in 1-survey.md, in full, in one step.
+Then open every path listed under **Open reads** in 1-survey.md, in full, in one step, together with the thing's own surface:
+{surface}
+
+When a scan report has a **Noise** section, carry each SUSPECT mark into your notes with its finding, and tag that line [Thin: marked SUSPECT by the scan] unless the surface files back it.
 
 Write one file: {case}/3-build.md, with five lists. Use plain words and short sentences. Call each part by its glossary name.
 

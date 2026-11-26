@@ -12,6 +12,7 @@ import { existsSync, readFileSync, writeFileSync, appendFileSync, readdirSync, m
 import { join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { caseFolder, writeFrame, readFrame, KEEPS } from '../lib/case.mjs';
+import { walk } from '../adapters/folder.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const GUN = join(HERE, '..', 'xray.mjs');
@@ -53,6 +54,22 @@ function spread(frames) {
   const n = Math.min(4, frames.length);
   return [...new Set(Array.from({ length: n }, (_, i) => frames[Math.round(i * (frames.length - 1) / Math.max(1, n - 1))]))];
 }
+
+// The thing's own surface: files that say what it is for in its maker's plain terms (manifest,
+// stylesheets, tests, readme). A hardener can bloat or rename code, but it leaves these readable, or
+// the thing would stop looking and working as it does. Small files only, a dozen at most.
+const SURFACE_MAX_BYTES = 64 * 1024, SURFACE_MAX_FILES = 12;
+const SURFACE = [/^package\.json$/, /^manifest\.json$/, /^readme[^\\/]*$/i, /\.css$/, /(^|[\\/])(tests?|__tests__)[\\/]/, /\.(test|spec)\.[cm]?[jt]sx?$/];
+function surface(target) {
+  if (!target || /^https?:/i.test(target) || !existsSync(target) || !statSync(target).isDirectory()) return [];
+  const { files } = walk(target);
+  return files.filter((f) => f.size <= SURFACE_MAX_BYTES && SURFACE.some((re) => re.test(f.rel)))
+    .sort((a, b) => a.rel.split(/[\\/]/).length - b.rel.split(/[\\/]/).length).slice(0, SURFACE_MAX_FILES);
+}
+const surfaceList = (target) => surface(target).map((f) => `- ${f.path} — the thing's own ${/\.css$/.test(f.rel) ? 'stylesheet' : /test|spec/i.test(f.rel) ? 'test' : 'manifest or readme'}.`).join('\n') || '- none found';
+
+// True when no scan holds anything a watcher could watch: no words file, screenshot or frames.
+const nothingToWatch = (list) => list.every((s) => !s.text && !s.shot && !s.frames.length);
 
 function surveyMaterials(list) {
   const L = [];
@@ -159,6 +176,27 @@ function main() {
     return finish(dir, L);
   }
 
+  // The question waits for Brief. A survey that hands 0-frame.md to a later reader goes back for one fix.
+  if (has('1-survey.md') && !has('7-brief.md') && /0-frame/.test(readFileSync(join(dir, '1-survey.md'), 'utf8'))) {
+    head('Clean the survey');
+    L.push('## Now', '', `${join(dir, '1-survey.md')} names 0-frame.md as reading for a later step. Only Brief opens that file. Rewrite each line that names it so it lists scan files only, or "none", then run this again.`, '', '## Then', '', '```', self, '```');
+    return finish(dir, L);
+  }
+
+  // Nothing to watch: the pointer writes Watch's file itself, so no helper is spent saying so.
+  if (has('1-survey.md') && has('glossary.md') && !has('2-behaviour.md') && nothingToWatch(list)) {
+    writeFileSync(join(dir, '2-behaviour.md'), [
+      `# Behaviour: ${name}`, '',
+      '**Behaviour** — Nothing was watched. The scans hold no words file, no screenshot and no frames, and no running window. [Unknown: the thing in use, through a run of it or a person\'s screenshots]', '',
+      '**Maker says** — nothing quoted here; the maker\'s own words, where they exist, are in the files Open reads. [Unknown: the thing in use]', '',
+      '**Odd things** — none seen. [Unknown: the thing in use]', '',
+      '**Where the survey looks wrong** — nothing to correct from watching. [Unknown: the thing in use]', '',
+      '**New names** — none.', '',
+      '_Written by next.mjs: there was nothing to watch, so no reader was spent on this step._', '',
+    ].join('\n'));
+    done.push('- [x] Watch — 2-behaviour.md (nothing to watch; written without a helper)');
+  }
+
   const bad = valuesIn(dir);
   const ready = STEPS.filter((s) => !s.out.every(has) && s.needs.every(has));
 
@@ -182,6 +220,7 @@ function main() {
     const lk = s.name === 'Brief' ? look(frame.keep, list) : { materials: '', part: '' };
     const prompt = readFileSync(join(HERE, 'stations', s.station), 'utf8').trim()
       .replace('{look materials}', () => lk.materials).replace('{look}', () => lk.part).replace('{materials}', () => surveyMaterials(list))
+      .replace('{surface}', () => surfaceList(frame.target))
       .replaceAll('{case}', dir).replace(/\n{3,}/g, '\n\n');
     L.push(`## Now: ${s.name}`, '');
     if (s.alone) L.push(`Do this step in a fresh conversation, or hand it to a helper. ${s.alone}`, '');

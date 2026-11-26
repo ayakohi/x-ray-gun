@@ -7,6 +7,7 @@ import { join, dirname, basename } from 'node:path';
 import { walk } from './folder.mjs';
 import { human, readRange } from '../lib/bytes.mjs';
 import { extractor } from '../lib/extract.mjs';
+import { noise, noiseLines } from '../lib/noise.mjs';
 
 const CODE = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.vue', '.svelte', '.html', '.htm']);
 const PER_FILE = 8 * 1024 * 1024;    // code read per file; past this only the first part is scanned
@@ -76,10 +77,12 @@ export default {
     const findings = [], guesses = [], unknowns = [];
     const textHits = {}, imports = {}, importedIn = {}, ipc = { main: {}, renderer: {} }, bridges = [], windows = [];
     let minified = 0, partial = 0;
+    const sources = [];   // read once here, handed to the noise lens below
 
     for (const f of code) {
       let src;
       try { const r = readCode(f); src = r.src; if (r.partial) partial++; } catch { continue; }
+      sources.push({ rel: f.rel, src });
       const lines = src.split('\n');
       if (src.length > 5000 && src.length / lines.length > 400) minified++;
 
@@ -135,12 +138,21 @@ export default {
     if (skipped.node_modules) unknowns.push(`node_modules skipped (${modulesInstalled.length} packages installed). Re-run with --deep to include it.`);
     unknowns.push('This is a read of the text only. Which code actually runs, and with what values, needs the app running. The web adapter can run a page from an address or an .html file; a running Electron window is out of its reach for now.');
 
+    // The noise lens marks findings that may be planted. It never drops them: the reader decides.
+    const n = noise(sources);
+    let suspects = 0;
+    for (const f of findings) {
+      const why = n.suspect(f.what, f.evidence);
+      if (why) { f.what = `SUSPECT: ${f.what} (${why})`; suspects++; }
+    }
+    if (suspects) guesses.push(`${suspects} findings are marked SUSPECT: they sit inside code stamped with a name family (see Noise). They may be planted decoys. Treat them as unconfirmed until the thing's own surface (manifest, tests, stylesheets, visible words) backs them.`);
+
     const topImports = Object.entries(imports).sort((a, b) => b[1] - a[1]).slice(0, 30).map(([k, v]) => `${k}  ×${v}`);
     return {
       kind: imported.includes('Electron') ? 'Electron app (JavaScript)' : 'JavaScript project / bundle',
       summary: `${code.length} code files${minified ? ` (${minified} minified)` : ''}. Libraries imported: ${imported.join(', ') || 'none recognised'}.${textOnly.length ? ` Text match only: ${textOnly.join(', ')}.` : ''} ${channels.size} IPC channels, ${windows.length} windows, ${bridges.length} preload bridges.`,
       facts: { codeFiles: code.length, totalFiles: files.length, sourceMaps: sm.maps, recoveredSources: sm.recovered.length },
-      findings, guesses, unknowns,
+      noise: noiseLines(n), findings, guesses, unknowns,
       next: [`Grep ${root} for the feature's visible text or CSS class, then read the hit with its surrounding lines.`, sm.recovered.length ? `Prefer ${join(ctx.filesDir, 'recovered-sources')} over the minified bundle: it is the authors' original code.` : null].filter(Boolean),
       inventory: topImports,
       files: sm.recovered.length ? ['files/recovered-sources/'] : [],

@@ -3,6 +3,11 @@ You take the first look at something, and you plan how it will be read. You know
 Read these in one step, with the Read calls sent together:
 {materials}
 
+And the thing's own surface, the files where its maker says what it is for in plain terms:
+{surface}
+
+When a scan report has a **Noise** section, the findings it marks SUSPECT may be planted. Take what the thing is for from its own surface and from the findings that carry no mark.
+
 Write two files. Use plain words and short sentences.
 
 **File one:** {case}/1-survey.md, with three parts.
@@ -18,8 +23,8 @@ Write two files. Use plain words and short sentences.
    - **Exit:** what it asks the person to do at the end. eg. "Place an order for morning pickup."
 
 3. **Reading plan** — four lists:
-   - **Watch reads:** the full paths a watcher should open to see the thing in use. For a page, give the words file, the first screenshot, and the frame paths listed above for the Watch list, copied as they are.
-   - **Open reads:** the full paths a second reader should open to see what the thing is made of. Give each scan report.
+   - **Watch reads:** the full paths a watcher should open to see the thing in use, copied from the scan files listed above: the words file, the first screenshot, and the frame paths for the Watch list. Write "none" when the list above has none of these.
+   - **Open reads:** the full paths a second reader should open to see what the thing is made of. Give each scan report, then each surface file listed above.
    - **Skip:** any usual part of a reading that this thing has none of, with the reason. eg. "Motion: the page is still."
    - **Out of reach:** what these materials cannot show, and the tool that would reach it. eg. "The checkout steps: a browser someone can click through."
 
